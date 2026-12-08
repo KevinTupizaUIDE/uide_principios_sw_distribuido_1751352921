@@ -1,0 +1,42 @@
+plugins {
+    id 'application'
+}
+
+// Sin dependencias externas: no requiere descargar librerías.
+repositories {
+    mavenCentral()
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
+
+application {
+    mainClass = 'server.UdpServer'
+}
+
+// Parámetros por defecto (host localhost, puerto 8080); se pueden cambiar con -P
+def host    = project.findProperty('host')    ?: 'localhost'
+def port    = project.findProperty('port')    ?: '8080'
+def imgDir  = project.findProperty('img')     ?: '../img'
+def nombre  = project.findProperty('player')  ?: ''
+
+// gradle runServer -Pport=8080 -q --console=plain
+tasks.register('runServer', JavaExec) {
+    group = 'game'
+    description = 'Inicia el servidor UDP del juego'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'server.UdpServer'
+    standardInput = System.in
+    args port.toString(), imgDir.toString()
+}
+
+// gradle runClient -Phost=192.168.59.129 -Pport=8080 [-Pplayer=Kevin] -q --console=plain
+tasks.register('runClient', JavaExec) {
+    group = 'game'
+    description = 'Inicia el cliente UDP'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'client.UdpClient'
+    standardInput = System.in
+    args host.toString(), port.toString(), nombre.toString()
+}
